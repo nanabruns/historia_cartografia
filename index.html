@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: História da Cartografia</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+        h1, h2 {
+            color: #1c3d5a;
+        }
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #quiz-container, #results-container {
+            display: none;
+            text-align: left;
+        }
+        .question {
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .answers div {
+            padding: 12px;
+            margin: 8px 0;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .answers div:hover {
+            background-color: #e9ecef;
+            border-color: #007bff;
+        }
+        .answers div.correct {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .answers div.incorrect {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        #progress {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-container">
+        <h1>Quiz: A História da Cartografia</h1>
+        <p>Insira seu nome para começar o desafio!</p>
+        <input type="text" id="playerName" placeholder="Digite seu nome aqui">
+        <button onclick="startGame()">Começar Jogo</button>
+    </div>
+
+    <div id="quiz-container">
+        <div id="question" class="question"></div>
+        <div id="answers" class="answers"></div>
+        <div id="progress"></div>
+    </div>
+
+    <div id="results-container">
+        <h2>Desempenho Final</h2>
+        <p id="playerNameResult"></p>
+        <p id="score"></p>
+        <p>Obrigado por jogar!</p>
+        <button onclick="generatePDF()">Gerar Relatório em PDF</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "Quando o vocábulo 'CARTOGRAFIA' foi introduzido?",
+            answers: [
+                { text: "1791", correct: false },
+                { text: "1949", correct: false },
+                { text: "1839", correct: true },
+                { text: "1966", correct: false }
+            ]
+        },
+        {
+            question: "Quem introduziu o termo 'CARTOGRAFIA'?",
+            answers: [
+                { text: "A Organização das Nações Unidas", correct: false },
+                { text: "O segundo Visconde de Santarém", correct: true },
+                { text: "A Associação Cartográfica Internacional", correct: false },
+                { text: "UNESCO", correct: false }
+            ]
+        },
+        {
+            question: "Qual o significado etimológico da palavra 'CARTOGRAFIA'?",
+            answers: [
+                { text: "Ciência da Terra", correct: false },
+                { text: "Desenho de Planetas", correct: false },
+                { text: "Estudo dos Mapas", correct: false },
+                { text: "Descrição de cartas", correct: true }
+            ]
+        },
+        {
+            question: "Qual organização reconheceu em 1949 a cartografia como a 'primeira ferramenta' do desenvolvimento econômico?",
+            answers: [
+                { text: "UNESCO", correct: false },
+                { text: "ACI", correct: false },
+                { text: "Organização das Nações Unidas (ONU)", correct: true },
+                { text: "Visconde de Santarém", correct: false }
+            ]
+        },
+        {
+            question: "Em que ano a Associação Cartográfica Internacional (ACI) estabeleceu o conceito moderno de Cartografia?",
+            answers: [
+                { text: "1949", correct: false },
+                { text: "1966", correct: true },
+                { text: "1839", correct: false },
+                { text: "1856", correct: false }
+            ]
+        },
+        {
+            question: "Inicialmente, qual era a concepção da palavra cartografia?",
+            answers: [
+                { text: "A ciência de coletar dados", correct: false },
+                { text: "A arte de navegar", correct: false },
+                { text: "A ideia do traçado de mapas", correct: true },
+                { text: "A técnica de analisar documentos", correct: false }
+            ]
+        },
+        {
+            question: "De acordo com o texto, o que justifica a necessidade de visualizar as características físicas do mundo?",
+            answers: [
+                { text: "A curiosidade científica", correct: false },
+                { text: "O simples deslocamento de um ponto a outro", correct: true },
+                { text: "O desenvolvimento tecnológico", correct: false },
+                { text: "A perplexidade dos ancestrais", correct: false }
+            ]
+        },
+        {
+            question: "A definição moderna de cartografia inclui operações científicas, técnicas e...",
+            answers: [
+                { text: "Filosóficas", correct: false },
+                { text: "Econômicas", correct: false },
+                { text: "Artísticas", correct: true },
+                { text: "Históricas", correct: false }
+            ]
+        },
+        {
+            question: "O processo cartográfico começa com qual etapa?",
+            answers: [
+                { text: "Análise de documentos", correct: false },
+                { text: "Coleta de dados", correct: true },
+                { text: "Composição de mapas", correct: false },
+                { text: "Representação de fenômenos", correct: false }
+            ]
+        },
+         {
+            question: "Qual órgão ratificou o conceito de cartografia estabelecido pela ACI em 1966?",
+            answers: [
+                { text: "A ONU", correct: false },
+                { text: "O Visconde de Santarém", correct: false },
+                { text: "A UNESCO", correct: true },
+                { text: "Nenhum, foi aceito diretamente", correct: false }
+            ]
+        }
+    ];
+
+    let playerName = "";
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let playerAnswers = [];
+
+    const startContainer = document.getElementById('start-container');
+    const quizContainer = document.getElementById('quiz-container');
+    const resultsContainer = document.getElementById('results-container');
+    const questionEl = document.getElementById('question');
+    const answersEl = document.getElementById('answers');
+    const progressEl = document.getElementById('progress');
+
+    function startGame() {
+        playerName = document.getElementById('playerName').value;
+        if (playerName.trim() === "") {
+            alert("Por favor, insira seu nome para começar!");
+            return;
+        }
+        startContainer.style.display = 'none';
+        quizContainer.style.display = 'block';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        resetState();
+        const currentQuestion = questions[currentQuestionIndex];
+        questionEl.innerText = currentQuestion.question;
+        progressEl.innerText = `Pergunta ${currentQuestionIndex + 1} de ${questions.length}`;
+
+        currentQuestion.answers.forEach(answer => {
+            const div = document.createElement('div');
+            div.innerText = answer.text;
+            div.dataset.correct = answer.correct;
+            div.addEventListener('click', selectAnswer);
+            answersEl.appendChild(div);
+        });
+    }
+
+    function resetState() {
+        while (answersEl.firstChild) {
+            answersEl.removeChild(answersEl.firstChild);
+        }
+    }
+
+    function selectAnswer(e) {
+        const selectedDiv = e.target;
+        const correct = selectedDiv.dataset.correct === 'true';
+
+        playerAnswers.push({
+            question: questions[currentQuestionIndex].question,
+            selected: selectedDiv.innerText,
+            correct: correct,
+            correctAnswer: questions[currentQuestionIndex].answers.find(a => a.correct).text
+        });
+
+        if (correct) {
+            score += 10;
+            selectedDiv.classList.add('correct');
+        } else {
+            selectedDiv.classList.add('incorrect');
+        }
+
+        Array.from(answersEl.children).forEach(div => {
+            div.style.pointerEvents = 'none';
+             if (div.dataset.correct === 'true') {
+                div.classList.add('correct');
+            }
+        });
+
+        setTimeout(() => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }, 1500);
+    }
+
+    function showResults() {
+        quizContainer.style.display = 'none';
+        resultsContainer.style.display = 'block';
+        document.getElementById('playerNameResult').innerText = `Jogador(a): ${playerName}`;
+        document.getElementById('score').innerText = `Sua pontuação final: ${score} de ${questions.length * 10} pontos.`;
+    }
+
+    function generatePDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        doc.setFontSize(22);
+        doc.text("Relatório de Desempenho - Quiz Cartografia", 105, 20, null, null, "center");
+        
+        doc.setFontSize(16);
+        doc.text(`Jogador(a): ${playerName}`, 14, 40);
+        doc.text(`Pontuação Final: ${score}/${questions.length * 10}`, 14, 50);
+
+        doc.setFontSize(12);
+        let yPos = 70;
+
+        playerAnswers.forEach((ans, index) => {
+            if (yPos > 270) { // Adiciona nova página se o conteúdo for muito longo
+                doc.addPage();
+                yPos = 20;
+            }
+
+            doc.setFont(undefined, 'bold');
+            doc.text(`${index + 1}. ${ans.question}`, 14, yPos);
+            
+            yPos += 7;
+            doc.setFont(undefined, 'normal');
+            doc.text(`Sua resposta: ${ans.selected}`, 14, yPos);
+
+            if (!ans.correct) {
+                doc.setTextColor(255, 0, 0); // Vermelho para incorreto
+                doc.text(` (Incorreta)`, 14 + doc.getTextWidth(`Sua resposta: ${ans.selected}`), yPos);
+                doc.setTextColor(0, 0, 0); // Reseta a cor para preto
+                yPos += 7;
+                doc.text(`Resposta correta: ${ans.correctAnswer}`, 14, yPos);
+            } else {
+                doc.setTextColor(0, 128, 0); // Verde para correto
+                 doc.text(` (Correta)`, 14 + doc.getTextWidth(`Sua resposta: ${ans.selected}`), yPos);
+                doc.setTextColor(0, 0, 0);
+            }
+            
+            yPos += 12;
+        });
+
+        doc.save(`Relatorio-Quiz-${playerName.replace(/\s/g, '_')}.pdf`);
+    }
+</script>
+
+</body>
+</html>
